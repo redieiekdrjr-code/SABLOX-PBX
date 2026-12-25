@@ -18,6 +18,8 @@ static uint32_t screen = 0;
 static int mouse_x = 500, mouse_y = 350;
 static uint8_t mouse_packet[3], mouse_cycle;
 static int mouse_ready;
+static uint32_t cursor_bg[16*20];
+static int cursor_valid, cursor_old_x, cursor_old_y;
 static char typed[96];
 static unsigned typed_len;
 
@@ -79,9 +81,12 @@ static void start_menu(void){
  desktop();int y=(int)fh-52-330;rect(14,y,330,312,PANEL);rect(14,y,330,3,ACCENT);txt(38,y+22,"SASHA OS",WHITE,2);
  txt(38,y+62,"1 FILE MANAGER",WHITE,2);txt(38,y+100,"2 CONTROL PANEL",WHITE,2);txt(38,y+138,"3 WEB BROWSER",WHITE,2);txt(38,y+176,"4 ON-SCREEN KEYBOARD",WHITE,1);txt(38,y+214,"5 CALCULATOR",WHITE,2);txt(38,y+252,"6 NOTEPAD",WHITE,2);
 }
-static void draw(void){switch(screen){case 1:files_app();break;case 2:settings_app();break;case 3:start_menu();break;case 4:browser_app();break;case 5:keyboard_app();break;case 6:calculator_app();break;case 7:notepad_app();break;default:desktop();}}
+static void draw(void){cursor_valid=0;switch(screen){case 1:files_app();break;case 2:settings_app();break;case 3:start_menu();break;case 4:browser_app();break;case 5:keyboard_app();break;case 6:calculator_app();break;case 7:notepad_app();break;default:desktop();}}
 static void cursor(void){
  int x=mouse_x,y=mouse_y;
+ if(cursor_valid){for(int yy=0;yy<20;yy++)for(int xx=0;xx<16;xx++){int px=cursor_old_x+xx,py=cursor_old_y+yy;if(px>=0&&py>=0&&(uint32_t)px<fw&&(uint32_t)py<fh){volatile uint32_t *row=(volatile uint32_t*)((uintptr_t)fb+(uintptr_t)py*pitch);row[px]=cursor_bg[yy*16+xx];}}}
+ for(int yy=0;yy<20;yy++)for(int xx=0;xx<16;xx++){int px=x+xx,py=y+yy;cursor_bg[yy*16+xx]=0;if(px>=0&&py>=0&&(uint32_t)px<fw&&(uint32_t)py<fh){volatile uint32_t *row=(volatile uint32_t*)((uintptr_t)fb+(uintptr_t)py*pitch);cursor_bg[yy*16+xx]=row[px];}}
+ cursor_old_x=x;cursor_old_y=y;cursor_valid=1;
  for(int i=0;i<15;i++){pixel(x+i/2,y+i,WHITE);pixel(x+i/2+1,y+i,0x101827);}
  for(int i=0;i<8;i++)pixel(x+4+i,y+12+i,WHITE);
 }
@@ -105,7 +110,7 @@ static void mouse_poll(void){
  while((inb(0x64)&0x21)==0x21){uint8_t v=inb(0x60);if(mouse_cycle==0){if(!(v&8))continue;mouse_packet[0]=v;mouse_cycle=1;}else if(mouse_cycle==1){mouse_packet[1]=v;mouse_cycle=2;}else{mouse_packet[2]=v;mouse_cycle=0;
  int dx=(int)(int8_t)mouse_packet[1],dy=(int)(int8_t)mouse_packet[2];mouse_x+=dx;mouse_y-=dy;
  if(mouse_x<0)mouse_x=0;if(mouse_y<0)mouse_y=0;if(mouse_x>=(int)fw)mouse_x=(int)fw-1;if(mouse_y>=(int)fh)mouse_y=(int)fh-1;
- draw();cursor();if(mouse_packet[0]&1)click_at(mouse_x,mouse_y);
+ cursor();if(mouse_packet[0]&1)click_at(mouse_x,mouse_y);
  }}
 }
 static void keyboard_poll(void){
