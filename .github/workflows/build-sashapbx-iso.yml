@@ -19,7 +19,7 @@ jobs:
       - name: Configure Ubuntu 24.04 live image
         working-directory: sashapbx-os
         run: |
-          sudo lb config --distribution noble --architectures amd64 --binary-images iso-hybrid --debian-installer none --archive-areas "main universe restricted multiverse" --mirror-bootstrap http://archive.ubuntu.com/ubuntu --mirror-chroot http://archive.ubuntu.com/ubuntu --mirror-binary http://archive.ubuntu.com/ubuntu --bootappend-live "boot=live components username=sasha hostname=sashapbx locales=ru_RU.UTF-8 keyboard-layouts=ru"
+          sudo lb config --distribution noble --architectures amd64 --binary-images iso-hybrid --debian-installer false --archive-areas "main universe restricted multiverse" --mirror-bootstrap http://archive.ubuntu.com/ubuntu --mirror-chroot http://archive.ubuntu.com/ubuntu --mirror-binary http://archive.ubuntu.com/ubuntu --bootappend-live "boot=live components username=sasha hostname=sashapbx locales=ru_RU.UTF-8 keyboard-layouts=ru"
       - name: Build ISO
         working-directory: sashapbx-os
         run: sudo lb build
