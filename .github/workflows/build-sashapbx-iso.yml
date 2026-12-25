@@ -15,17 +15,11 @@ jobs:
       - name: Install live-build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools debian-archive-keyring
-      - name: Configure Debian 13 live image
+          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools
+      - name: Configure Ubuntu 24.04 live image
         working-directory: sashapbx-os
         run: |
-          sudo lb config --distribution trixie --architectures amd64 --binary-images iso-hybrid --debian-installer none --archive-areas "main contrib non-free-firmware" --mirror-bootstrap http://deb.debian.org/debian --mirror-chroot http://deb.debian.org/debian --mirror-binary http://deb.debian.org/debian --bootappend-live "boot=live components username=sasha hostname=sashapbx locales=ru_RU.UTF-8 keyboard-layouts=ru"
-      - name: Fix Debian security repository
-        working-directory: sashapbx-os
-        run: |
-          sudo grep -RIl 'security.ubuntu.com/ubuntu' config | while read -r file; do
-            sudo sed -i 's|security.ubuntu.com/ubuntu|security.debian.org/debian-security|g; s|trixie-security|trixie-security|g' "$file"
-          done
+          sudo lb config --distribution noble --architectures amd64 --binary-images iso-hybrid --debian-installer none --archive-areas "main universe restricted multiverse" --mirror-bootstrap http://archive.ubuntu.com/ubuntu --mirror-chroot http://archive.ubuntu.com/ubuntu --mirror-binary http://archive.ubuntu.com/ubuntu --bootappend-live "boot=live components username=sasha hostname=sashapbx locales=ru_RU.UTF-8 keyboard-layouts=ru"
       - name: Build ISO
         working-directory: sashapbx-os
         run: sudo lb build
