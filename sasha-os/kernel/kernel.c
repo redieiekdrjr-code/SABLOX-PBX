@@ -102,14 +102,14 @@ static void click_at(int x,int y){
 }
 static void mouse_poll(void){
  if(!mouse_ready)return;
- while(inb(0x64)&1){uint8_t v=inb(0x60);if(mouse_cycle==0){if(!(v&8))continue;mouse_packet[0]=v;mouse_cycle=1;}else if(mouse_cycle==1){mouse_packet[1]=v;mouse_cycle=2;}else{mouse_packet[2]=v;mouse_cycle=0;
+ while((inb(0x64)&0x21)==0x21){uint8_t v=inb(0x60);if(mouse_cycle==0){if(!(v&8))continue;mouse_packet[0]=v;mouse_cycle=1;}else if(mouse_cycle==1){mouse_packet[1]=v;mouse_cycle=2;}else{mouse_packet[2]=v;mouse_cycle=0;
  int dx=(int)(int8_t)mouse_packet[1],dy=(int)(int8_t)mouse_packet[2];mouse_x+=dx;mouse_y-=dy;
  if(mouse_x<0)mouse_x=0;if(mouse_y<0)mouse_y=0;if(mouse_x>=(int)fw)mouse_x=(int)fw-1;if(mouse_y>=(int)fh)mouse_y=(int)fh-1;
  draw();cursor();if(mouse_packet[0]&1)click_at(mouse_x,mouse_y);
  }}
 }
 static void keyboard_poll(void){
- if(!(inb(0x64)&1))return;uint8_t k=inb(0x60);if(k&0x80)return;
+ if(!(inb(0x64)&1)||(inb(0x64)&0x20))return;uint8_t k=inb(0x60);if(k&0x80)return;
  uint32_t n=screen;if(k==0x02)n=0;else if(k==0x03)n=1;else if(k==0x04)n=2;else if(k==0x32)n=3;else if(k==0x05)n=4;else if(k==0x06)n=5;else if(k==0x07)n=6;else if(k==0x01)n=0;
  if(n!=screen)open_app(n);
 }
