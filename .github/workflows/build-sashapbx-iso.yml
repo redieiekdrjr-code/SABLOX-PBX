@@ -15,11 +15,11 @@ jobs:
       - name: Install live-build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools
+          sudo apt-get install -y live-build debootstrap xorriso squashfs-tools debian-archive-keyring
       - name: Configure Debian 13 live image
         working-directory: sashapbx-os
         run: |
-          sudo lb config --distribution trixie --architectures amd64 --binary-images iso-hybrid --debian-installer none --archive-areas "main contrib non-free-firmware" --bootappend-live "boot=live components username=sasha hostname=sashapbx locales=ru_RU.UTF-8 keyboard-layouts=ru"
+          sudo lb config --distribution trixie --architectures amd64 --binary-images iso-hybrid --debian-installer none --archive-areas "main contrib non-free-firmware" --mirror-bootstrap http://deb.debian.org/debian --mirror-chroot http://deb.debian.org/debian --mirror-binary http://deb.debian.org/debian --bootappend-live "boot=live components username=sasha hostname=sashapbx locales=ru_RU.UTF-8 keyboard-layouts=ru"
       - name: Build ISO
         working-directory: sashapbx-os
         run: sudo lb build
