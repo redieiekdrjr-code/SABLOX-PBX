@@ -30,10 +30,10 @@ jobs:
           grub-file --is-x86-multiboot2 sasha-os/iso/boot/kernel.elf
       - name: Create bootable ISO
         run: |
-          grub-mkrescue -o SashaOS-0.1.iso sasha-os/iso
-          test -s SashaOS-0.1.iso
+          grub-mkrescue -o SashaOS-0.2.iso sasha-os/iso
+          test -s SashaOS-0.2.iso
       - uses: actions/upload-artifact@v4
         with:
-          name: SashaOS-0.1-ISO
-          path: SashaOS-0.1.iso
+          name: SashaOS-0.2-ISO
+          path: SashaOS-0.2.iso
           retention-days: 14
