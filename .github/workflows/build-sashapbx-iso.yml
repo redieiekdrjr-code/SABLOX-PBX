@@ -10,20 +10,20 @@ permissions:
 jobs:
   build-iso:
     runs-on: ubuntu-24.04
-    container: debian:trixie
     steps:
       - uses: actions/checkout@v4
-      - name: Install live-build tools
+      - name: Build Debian 13 ISO in privileged container
         run: |
-          apt-get update
-          apt-get install -y live-build debootstrap xorriso squashfs-tools debian-archive-keyring ca-certificates
-      - name: Configure Debian 13 live image
-        working-directory: sashapbx-os
-        run: |
-          lb config --mode debian --distribution trixie --architectures amd64 --binary-images iso-hybrid --debian-installer false --archive-areas "main contrib non-free-firmware" --mirror-bootstrap http://deb.debian.org/debian --mirror-chroot http://deb.debian.org/debian --mirror-binary http://deb.debian.org/debian --bootappend-live "boot=live components username=sasha hostname=sashapbx locales=ru_RU.UTF-8 keyboard-layouts=ru"
-      - name: Build ISO
-        working-directory: sashapbx-os
-        run: lb build
+          docker run --privileged --rm \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work/sashapbx-os \
+            debian:trixie bash -lc '
+              set -e
+              apt-get update
+              apt-get install -y live-build debootstrap xorriso squashfs-tools debian-archive-keyring ca-certificates
+              lb config --mode debian --distribution trixie --architectures amd64 --binary-images iso-hybrid --debian-installer false --archive-areas "main contrib non-free-firmware" --mirror-bootstrap http://deb.debian.org/debian --mirror-chroot http://deb.debian.org/debian --mirror-binary http://deb.debian.org/debian --bootappend-live "boot=live components username=sasha hostname=sashapbx locales=ru_RU.UTF-8 keyboard-layouts=ru"
+              lb build
+            '
       - name: Prepare artifact
         run: |
           mkdir -p out
