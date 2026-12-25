@@ -19,7 +19,13 @@ jobs:
       - name: Configure Debian 13 live image
         working-directory: sashapbx-os
         run: |
-          sudo lb config --distribution trixie --architectures amd64 --binary-images iso-hybrid --debian-installer none --archive-areas "main contrib non-free-firmware" --mirror-bootstrap http://deb.debian.org/debian --mirror-chroot http://deb.debian.org/debian --mirror-binary http://deb.debian.org/debian --mirror-bootstrap-security http://security.debian.org/debian-security --mirror-chroot-security http://security.debian.org/debian-security --mirror-binary-security http://security.debian.org/debian-security --bootappend-live "boot=live components username=sasha hostname=sashapbx locales=ru_RU.UTF-8 keyboard-layouts=ru"
+          sudo lb config --distribution trixie --architectures amd64 --binary-images iso-hybrid --debian-installer none --archive-areas "main contrib non-free-firmware" --mirror-bootstrap http://deb.debian.org/debian --mirror-chroot http://deb.debian.org/debian --mirror-binary http://deb.debian.org/debian --bootappend-live "boot=live components username=sasha hostname=sashapbx locales=ru_RU.UTF-8 keyboard-layouts=ru"
+      - name: Fix Debian security repository
+        working-directory: sashapbx-os
+        run: |
+          sudo grep -RIl 'security.ubuntu.com/ubuntu' config | while read -r file; do
+            sudo sed -i 's|security.ubuntu.com/ubuntu|security.debian.org/debian-security|g; s|trixie-security|trixie-security|g' "$file"
+          done
       - name: Build ISO
         working-directory: sashapbx-os
         run: sudo lb build
