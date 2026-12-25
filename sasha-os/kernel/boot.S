@@ -6,6 +6,14 @@ mb2_header_start:
 .long 0
 .long mb2_header_end - mb2_header_start
 .long -(0xE85250D6 + (mb2_header_end - mb2_header_start))
+/* Request a 1024x768x32 framebuffer from the bootloader. */
+.short 5
+.short 0
+.long 20
+.long 1024
+.long 768
+.long 32
+.long 0
 .short 0
 .short 0
 .long 8
